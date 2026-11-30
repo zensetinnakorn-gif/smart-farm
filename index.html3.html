@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ภารกิจสร้างฟาร์มอัจฉริยะ (Smart Farm Mission)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --table-wood-light: #c4884c;
+      --table-wood-mid: #9e632d;
+      --table-wood-dark: #6d3f18;
+      --board-cream: #fdf8ee;
+      --box-green: #7cb342;
+      --box-green-dark: #33691e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      /* Warm Wooden Tabletop Texture matching the board game photo */
+      background-color: #9e632d;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(62, 32, 9, 0.08) 0px,
+          rgba(62, 32, 9, 0.08) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        radial-gradient(ellipse at 50% 25%, #d69c63 0%, #a56831 55%, #6e3f17 100%);
+      overflow-x: hidden;
+    }
+
+    .font-box-title {
+      font-family: 'Mali', cursive;
+    }
+
+    /* Cardboard Game Box & Board Tile Aesthetics */
+    .game-board-frame {
+      background: linear-gradient(180deg, #fffdf7 0%, #f5ebd6 100%);
+      border: 4px solid #4e342e;
+      box-shadow:
+        0 10px 0 #3e2723,
+        0 20px 35px rgba(35, 16, 4, 0.52),
+        inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    }
+
+    .green-tray-box {
+      background: linear-gradient(160deg, #8bc34a 0%, #689f38 65%, #558b2f 100%);
+      border: 3.5px solid #2e5a1c;
+      box-shadow:
+        0 6px 0 #1b3b0f,
+        0 12px 20px rgba(0, 0, 0, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.45);
+    }
+
+    /* Illustrated Central Farm Map Canvas */
+    .farm-map-board {
+      background: linear-gradient(135deg, #9ccc65 0%, #7cb342 50%, #689f38 100%);
+      border: 4px solid #33691e;
+      box-shadow:
+        inset 0 0 22px rgba(27, 59, 15, 0.45),
+        0 8px 18px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 6-Slot Player Control Mat matching the white/cream 2x3 board mats in the photo */
+    .player-control-mat {
+      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%);
+      border: 3.5px solid #475569;
+      box-shadow:
+        0 6px 0 #334155,
+        0 12px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .board-slot {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2.5px dashed #94a3b8;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      z-index: 5;
+    }
+
+    .board-slot.slot-ready {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
+      transform: scale(1.02);
+    }
+
+    .board-slot.slot-targeted {
+      border-color: #0284c7;
+      border-style: solid;
+      background: #e0f2fe;
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.35);
+      transform: scale(1.03);
+    }
+
+    .board-slot.slot-filled {
+      border-style: solid;
+      border-color: #334155;
+      background: #ffffff;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    /* Hand Equipment Card Styling */
+    .equip-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+      border: 3px solid #78350f;
+      box-shadow:
+        0 5px 0 #78350f,
+        0 10px 16px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+      position: relative;
+      z-index: 10;
+      touch-action: manipulation;
+    }
+
+    .board-slot.slot-ready {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
+      transform: scale(1.02);
+    }
+
+    .board-slot.slot-filled {
+      border-style: solid;
+      border-color: #334155;
+      background: #ffffff;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    /* Hand Equipment Card Styling */
+    .equip-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+      border: 3px solid #78350f;
+      box-shadow:
+        0 5px 0 #78350f,
+        0 10px 16px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+    }
+
+    .equip-card:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .equip-card.selected-card {
+      border-color: #16a34a;
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+      box-shadow:
+        0 0 0 4px rgba(34, 197, 94, 0.45),
+        0 8px 0 #15803d,
+        0 14px 22px rgba(0, 0, 0, 0.35);
+      transform: translateY(-10px) scale(1.04);
+    }
+
+    /* Animated Farm Map Elements */
+    @keyframes riverFlow {
+      0% { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes wifiPulse {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    @keyframes droneHover {
+      0%, 100% { transform: translate(0px, 0px) rotate(-3deg); }
+      50% { transform: translate(14px, -8px) rotate(4deg); }
+    }
+
+    @keyframes waterSpray {
+      0%, 100% { transform: scale(0.85); opacity: 0.5; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    @keyframes windSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes smokeRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.75; }
+      100% { transform: translateY(-16px) scale(1.4); opacity: 0; }
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.06); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .anim-river {
+      stroke-dasharray: 12 12;
+      animation: riverFlow 1.8s linear infinite;
+    }
+
+    .anim-wifi {
+      transform-origin: center;
+      animation: wifiPulse 2s ease-out infinite;
+    }
+
+    .anim-drone {
+      animation: droneHover 3.2s ease-in-out infinite;
+    }
+
+    .anim-spray {
+      transform-origin: center;
+      animation: waterSpray 1.4s ease-in-out infinite;
+    }
+
+    .anim-wind {
+      transform-origin: center;
+      animation: windSpin 2.4s linear infinite;
+    }
+
+    .anim-smoke {
+      animation: smokeRise 1.6s ease-out infinite;
+    }
+
+    .anim-pop {
+      animation: popBounce 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 flex flex-col items-center">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Tabletop Workspace -->
+  <div class="w-full max-w-6xl flex flex-col gap-3">
+
+    <!-- Top Tabletop Header Bar (Game Box Title + Mode Switcher + Share Link) -->
+    <header class="game-board-frame rounded-3xl px-3.5 py-2.5 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- Left: Mini Game Box Emblem & Title -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="green-tray-box w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-white flex-shrink-0">
+          <span class="text-xl sm:text-2xl leading-none">🚜</span>
+          <span class="text-[9px] font-extrabold tracking-wider uppercase mt-0.5">Smart</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="bg-green-700 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+              บอร์ดเกม Smart Farm
+            </span>
+            <span id="challenge-url-tag" class="hidden bg-rose-600 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full animate-pulse">
+              🔥 ด่านท้าดวลจากลิงก์!
+            </span>
+          </div>
+          <h1 class="font-box-title text-xl sm:text-3xl font-bold text-green-900 leading-tight">
+            ภารกิจสร้างฟาร์มอัจฉริยะ <span class="text-amber-700 text-base sm:text-xl">(Smart Farm Mission)</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Right: Mode Toggle, Rules Button, Share Button, Sound Button -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap ml-auto">
+        <button id="mode-switch-btn" class="px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm rounded-xl border-2 border-amber-700 shadow-xs active:scale-95 transition flex items-center gap-1.5 cursor-pointer">
+          <span>👥</span>
+          <span id="mode-label">โหมด: แข่ง 2 ทีม</span>
+        </button>
+        <button id="rules-btn" class="px-3 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold text-xs sm:text-sm rounded-xl border-2 border-emerald-700 shadow-xs active:scale-95 transition cursor-pointer">
+          📜 กติกาการเล่น
+        </button>
+        <button id="share-game-btn" class="px-3.5 py-2 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm rounded-xl border-2 border-sky-800 shadow active:scale-95 transition flex items-center gap-1.5 cursor-pointer">
+          <span>🔗</span>
+          <span>แชร์ลิงก์เกม</span>
+        </button>
+        <button id="sound-btn" title="เปิด/ปิดเสียง" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-stone-100 hover:bg-stone-200 border-2 border-stone-600 flex items-center justify-center text-base shadow-xs active:scale-95 transition cursor-pointer">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Mission Scenario Banner & Team Turn Indicator -->
+    <section class="game-board-frame rounded-2xl p-3 sm:px-5 sm:py-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5">
+      <div class="flex-1">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <span id="mission-badge" class="bg-green-700 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg">
+            ภารกิจที่ 1/4
+          </span>
+          <h2 id="mission-title" class="font-bold text-base sm:text-lg text-stone-900">
+            สวนเมล่อนโรงเรือนอัจฉริยะ ประหยัดน้ำและปุ๋ยแม่นยำ
+          </h2>
+          <button id="next-mission-btn" class="text-xs font-bold text-sky-700 hover:text-sky-900 underline cursor-pointer">
+            เปลี่ยนโจทย์ภารกิจ ↻
+          </button>
+        </div>
+        <p id="mission-desc" class="text-xs sm:text-sm text-stone-700">
+          <strong>เป้าหมาย:</strong> ตรวจวัดความชื้นและธาตุอาหาร NPK ในดิน ส่งข้อมูลผ่าน Wi-Fi ให้ AI สั่งเปิดวาล์วน้ำหยดอัตโนมัติด้วยพลังงานแสงอาทิตย์
+        </p>
+      </div>
+
+      <!-- Current Team Turn & Budget/Score Status -->
+      <div class="flex items-center gap-2 self-stretch md:self-center justify-between md:justify-end bg-amber-50 border-2 border-amber-400 rounded-2xl px-3.5 py-2">
+        <div id="turn-indicator-box" class="flex items-center gap-2">
+          <span id="team-avatar" class="w-8 h-8 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center text-sm shadow">A</span>
+          <div class="leading-tight">
+            <div id="team-turn-title" class="text-xs sm:text-sm font-extrabold text-blue-900">ตาของ: ทีม A</div>
+            <div id="budget-display" class="text-[11px] font-bold text-amber-800">งบพลังงาน: 10 / 10 หน่วย</div>
+          </div>
+        </div>
+        <div class="h-7 w-[2px] bg-amber-300 mx-1"></div>
+        <div class="text-right leading-tight">
+          <div class="text-[10px] font-bold text-stone-500">ความเข้าใจระบบ</div>
+          <div id="mastery-score-display" class="text-xs sm:text-sm font-extrabold text-green-700">0 / 6 ข้อ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Board Game Table: Central Illustrated Map + 6-Slot Control Board -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+
+      <!-- Left / Center: Illustrated Smart Farm Game Board (กระดานฟาร์มอัจฉริยะตรงกลาง) -->
+      <section class="lg:col-span-6 flex flex-col gap-2.5">
+        <div class="farm-map-board rounded-3xl h-[320px] sm:h-[370px] w-full p-3 flex flex-col justify-between">
+          
+          <!-- Live Farm Board SVG (Mirrors the golden crop fields, blue river, red bridges, barn & central decks in the photo!) -->
+          <svg id="farm-board-svg" viewBox="0 0 500 360" class="absolute inset-0 w-full h-full object-cover">
+            <!-- Grass & Terrain Base -->
+            <rect width="500" height="360" fill="#8bc34a"/>
+            <circle cx="65" cy="55" r="42" fill="#7cb342" opacity="0.6"/>
+            <circle cx="440" cy="300" r="55" fill="#7cb342" opacity="0.6"/>
+
+            <!-- Winding Blue Irrigation River (Left & Bottom edge like the board photo) -->
+            <path d="M 85 0 C 95 75, 45 130, 55 195 C 65 260, 125 305, 225 318 C 315 330, 395 295, 465 360"
+                  fill="none" stroke="#0284c7" stroke-width="28" stroke-linecap="round"/>
+            <path d="M 85 0 C 95 75, 45 130, 55 195 C 65 260, 125 305, 225 318 C 315 330, 395 295, 465 360"
+                  fill="none" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round" class="anim-river"/>
+
+            <!-- Red Wooden Bridges over the River -->
+            <rect x="42" y="176" width="32" height="16" rx="3" transform="rotate(-12 58 184)" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
+            <rect x="208" y="304" width="16" height="32" rx="3" transform="rotate(14 216 320)" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
+
+            <!-- 4 Golden Crop Fields (แปลงเกษตรสีเหลืองทอง 4 แปลง) -->
+            <g stroke="#a16207" stroke-width="2.5">
+              <!-- Top-Left Field -->
+              <rect x="115" y="42" width="115" height="82" rx="10" fill="#fde047"/>
+              <line x1="125" y1="62" x2="220" y2="62" stroke="#eab308" stroke-width="2"/>
+              <line x1="125" y1="82" x2="220" y2="82" stroke="#eab308" stroke-width="2"/>
+              <line x1="125" y1="102" x2="220" y2="102" stroke="#eab308" stroke-width="2"/>
+
+              <!-- Top-Right Field -->
+              <rect x="275" y="42" width="115" height="82" rx="10" fill="#facc15"/>
+              <line x1="285" y1="62" x2="380" y2="62" stroke="#ca8a04" stroke-width="2"/>
+              <line x1="285" y1="82" x2="380" y2="82" stroke="#ca8a04" stroke-width="2"/>
+              <line x1="285" y1="102" x2="380" y2="102" stroke="#ca8a04" stroke-width="2"/>
+
+              <!-- Bottom-Left Field -->
+              <rect x="115" y="198" width="115" height="82" rx="10" fill="#facc15"/>
+              <line x1="125" y1="218" x2="220" y2="218" stroke="#ca8a04" stroke-width="2"/>
+              <line x1="125" y1="238" x2="220" y2="238" stroke="#ca8a04" stroke-width="2"/>
+              <line x1="125" y1="258" x2="220" y2="258" stroke="#ca8a04" stroke-width="2"/>
+
+              <!-- Bottom-Right Field -->
+              <rect x="275" y="198" width="115" height="82" rx="10" fill="#fde047"/>
+              <line x1="285" y1="218" x2="380" y2="218" stroke="#eab308" stroke-width="2"/>
+              <line x1="285" y1="238" x2="380" y2="238" stroke="#eab308" stroke-width="2"/>
+              <line x1="285" y1="258" x2="380" y2="258" stroke="#eab308" stroke-width="2"/>
+            </g>
+
+            <!-- Central IoT Command Hub (เหมือนกองการ์ดตรงกลางกระดานในภาพ) -->
+            <rect x="210" y="136" width="82" height="52" rx="10" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+            <text x="251" y="159" text-anchor="middle" fill="#1e293b" font-family="Prompt, sans-serif" font-weight="800" font-size="11">ศูนย์ควบคุม</text>
+            <text x="251" y="174" text-anchor="middle" fill="#0284c7" font-family="Prompt, sans-serif" font-weight="700" font-size="10">Smart IoT</text>
+
+            <!-- Red Farmhouse Barn (Top Right) -->
+            <g transform="translate(412, 22)">
+              <polygon points="28,4 4,24 52,24" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
+              <rect x="9" y="24" width="38" height="28" fill="#ef4444" stroke="#450a0a" stroke-width="2"/>
+              <rect x="20" y="34" width="16" height="18" fill="#fef3c7"/>
+            </g>
+
+            <!-- Dynamic Visual Layer: Updates live when players place Smart Farm cards! -->
+            <!-- 1. Solar Panel Power Station -->
+            <g id="map-fx-solar" class="hidden" transform="translate(405, 105)">
+              <rect x="0" y="6" width="46" height="30" rx="4" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+              <line x1="15" y1="6" x2="15" y2="36" stroke="#93c5fd" stroke-width="1.5"/>
+              <line x1="31" y1="6" x2="31" y2="36" stroke="#93c5fd" stroke-width="1.5"/>
+              <line x1="0" y1="21" x2="46" y2="21" stroke="#93c5fd" stroke-width="1.5"/>
+              <circle cx="44" cy="4" r="7" fill="#facc15"/>
+            </g>
+
+            <!-- 2. Smart Water Pump by the River -->
+            <g id="map-fx-pump" class="hidden" transform="translate(65, 132)">
+              <rect x="0" y="4" width="30" height="24" rx="5" fill="#0284c7" stroke="#0c4a6e" stroke-width="2"/>
+              <path d="M 30 16 L 145 16" stroke="#38bdf8" stroke-width="5" stroke-dasharray="6 4" class="anim-river"/>
+            </g>
+
+            <!-- 3. Smart Drip Valve & Water Sprinklers on Fields -->
+            <g id="map-fx-drip" class="hidden">
+              <circle cx="172" cy="82" r="14" fill="rgba(56, 189, 248, 0.55)" stroke="#0284c7" stroke-width="2" class="anim-spray"/>
+              <circle cx="332" cy="82" r="14" fill="rgba(56, 189, 248, 0.55)" stroke="#0284c7" stroke-width="2" class="anim-spray"/>
+              <circle cx="172" cy="238" r="14" fill="rgba(56, 189, 248, 0.55)" stroke="#0284c7" stroke-width="2" class="anim-spray"/>
+              <circle cx="332" cy="238" r="14" fill="rgba(56, 189, 248, 0.55)" stroke="#0284c7" stroke-width="2" class="anim-spray"/>
+            </g>
+
+            <!-- 4. Soil Moisture Sensors -->
+            <g id="map-fx-soil" class="hidden">
+              <rect x="132" y="96" width="10" height="20" rx="2" fill="#f97316" stroke="#7c2d12" stroke-width="1.5"/>
+              <circle cx="137" cy="94" r="4" fill="#22c55e"/>
+              <rect x="292" y="252" width="10" height="20" rx="2" fill="#f97316" stroke="#7c2d12" stroke-width="1.5"/>
+              <circle cx="297" cy="250" r="4" fill="#22c55e"/>
+            </g>
+
+            <!-- 5. Wi-Fi & IoT Wireless Waves -->
+            <g id="map-fx-wifi" class="hidden" transform="translate(251, 162)">
+              <circle cx="0" cy="0" r="38" fill="none" stroke="#0284c7" stroke-width="3" class="anim-wifi"/>
+              <circle cx="0" cy="0" r="65" fill="none" stroke="#38bdf8" stroke-width="2" class="anim-wifi"/>
+            </g>
+
+            <!-- 6. Weather Station Tower -->
+            <g id="map-fx-weather" class="hidden" transform="translate(415, 195)">
+              <line x1="18" y1="6" x2="18" y2="46" stroke="#334155" stroke-width="4"/>
+              <circle cx="18" cy="8" r="6" fill="#f43f5e"/>
+              <line x1="6" y1="16" x2="30" y2="16" stroke="#475569" stroke-width="3"/>
+            </g>
+
+            <!-- 7. Agri-Drone Flying Over Crops -->
+            <g id="map-fx-drone" class="hidden anim-drone" transform="translate(195, 70)">
+              <rect x="14" y="10" width="24" height="10" rx="4" fill="#dc2626" stroke="#450a0a" stroke-width="1.5"/>
+              <line x1="4" y1="8" x2="48" y2="8" stroke="#1e293b" stroke-width="2.5"/>
+              <ellipse cx="6" cy="6" rx="9" ry="2.5" fill="#94a3b8"/>
+              <ellipse cx="46" cy="6" rx="9" ry="2.5" fill="#94a3b8"/>
+            </g>
+
+            <!-- 8. AI Cloud Analytics Badge -->
+            <g id="map-fx-ai" class="hidden" transform="translate(208, 92)">
+              <rect x="0" y="0" width="86" height="24" rx="12" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+              <text x="43" y="16" text-anchor="middle" fill="#ffffff" font-family="Prompt, sans-serif" font-weight="800" font-size="10">AI วิเคราะห์แม่นยำ</text>
+            </g>
+
+            <!-- 9. Wind Turbine on Highland -->
+            <g id="map-fx-wind" class="hidden" transform="translate(362, 18)">
+              <line x1="16" y1="18" x2="16" y2="54" stroke="#f8fafc" stroke-width="3.5"/>
+              <g transform="translate(16, 18)" class="anim-wind">
+                <line x1="0" y1="0" x2="0" y2="-15" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="0" y1="0" x2="13" y2="8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="0" y1="0" x2="-13" y2="8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="0" cy="0" r="3" fill="#0284c7"/>
+              </g>
+            </g>
+
+            <!-- 10. Diesel Generator (Legacy Polluting Option) -->
+            <g id="map-fx-diesel" class="hidden" transform="translate(410, 145)">
+              <rect x="0" y="8" width="34" height="22" rx="4" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+              <circle cx="10" cy="4" r="5" fill="#64748b" class="anim-smoke"/>
+              <circle cx="16" cy="0" r="6" fill="#94a3b8" class="anim-smoke"/>
+            </g>
+
+            <!-- 11. Soil NPK & pH Sensor Probe -->
+            <g id="map-fx-npk" class="hidden" transform="translate(335, 102)">
+              <rect x="0" y="0" width="12" height="22" rx="3" fill="#8b5cf6" stroke="#4c1d95" stroke-width="1.5"/>
+              <circle cx="6" cy="-3" r="4" fill="#facc15"/>
+            </g>
+
+            <!-- 12. Analog Thermometer -->
+            <g id="map-fx-thermo" class="hidden" transform="translate(132, 246)">
+              <rect x="0" y="0" width="8" height="22" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+              <circle cx="4" cy="19" r="4" fill="#ef4444"/>
+            </g>
+
+            <!-- 13. LoRaWAN Long-Range Tower -->
+            <g id="map-fx-lora" class="hidden" transform="translate(232, 198)">
+              <polygon points="18,0 10,32 26,32" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+              <circle cx="18" cy="2" r="18" fill="none" stroke="#14b8a6" stroke-width="2.5" class="anim-wifi"/>
+            </g>
+
+            <!-- 14. Paper Logbook (Manual) -->
+            <g id="map-fx-paper" class="hidden" transform="translate(175, 148)">
+              <rect x="0" y="0" width="24" height="28" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+              <line x1="5" y1="8" x2="19" y2="8" stroke="#92400e" stroke-width="1.5"/>
+              <line x1="5" y1="14" x2="19" y2="14" stroke="#92400e" stroke-width="1.5"/>
+            </g>
+
+            <!-- 15. PLC Auto Controller Cabinet -->
+            <g id="map-fx-plc" class="hidden" transform="translate(298, 146)">
+              <rect x="0" y="0" width="26" height="32" rx="4" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="8" cy="9" r="2.5" fill="#22c55e"/>
+              <circle cx="16" cy="9" r="2.5" fill="#38bdf8"/>
+            </g>
+
+            <!-- 16. Mechanical Timer -->
+            <g id="map-fx-mechtimer" class="hidden" transform="translate(95, 224)">
+              <circle cx="12" cy="12" r="11" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+              <line x1="12" y1="12" x2="12" y2="5" stroke="#0f172a" stroke-width="2"/>
+              <line x1="12" y1="12" x2="17" y2="12" stroke="#dc2626" stroke-width="2"/>
+            </g>
+
+            <!-- 17. Continuous Flood Sprinkler (Water-wasting legacy option) -->
+            <g id="map-fx-flood" class="hidden">
+              <circle cx="172" cy="82" r="34" fill="rgba(14, 165, 233, 0.42)" stroke="#0369a1" stroke-width="2" class="anim-spray"/>
+              <circle cx="332" cy="238" r="34" fill="rgba(14, 165, 233, 0.42)" stroke="#0369a1" stroke-width="2" class="anim-spray"/>
+            </g>
+          </svg>
+
+          <!-- Top Status Pills on Map -->
+          <div class="relative z-10 flex items-center justify-between gap-2 pointer-events-none">
+            <span class="bg-stone-900/80 text-white text-[11px] font-bold px-3 py-1 rounded-full backdrop-blur-xs">
+              🗺️ แผนที่จำลองการทำงานของฟาร์ม
+            </span>
+            <span id="live-synergy-pill" class="bg-emerald-600/95 text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow">
+              ประสิทธิภาพระบบ: 0%
+            </span>
+          </div>
+
+          <!-- Bottom Live System Chain Indicator (Sense -> Connect -> Analyze -> Act -> Power) -->
+          <div class="relative z-10 bg-white/92 backdrop-blur-xs border-2 border-stone-700 rounded-2xl p-2 grid grid-cols-5 gap-1 text-center text-[10px] sm:text-xs font-bold">
+            <div id="chain-power" class="rounded-xl py-1 px-1 bg-stone-200 text-stone-500">⚡ พลังงาน</div>
+            <div id="chain-sense" class="rounded-xl py-1 px-1 bg-stone-200 text-stone-500">📡 ตรวจวัด</div>
+            <div id="chain-connect" class="rounded-xl py-1 px-1 bg-stone-200 text-stone-500">📶 เชื่อมต่อ</div>
+            <div id="chain-analyze" class="rounded-xl py-1 px-1 bg-stone-200 text-stone-500">🧠 วิเคราะห์</div>
+            <div id="chain-act" class="rounded-xl py-1 px-1 bg-stone-200 text-stone-500">💧 สั่งการ</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Player 6-Slot Smart Farm Control Mat (แผงจัดวางระบบ 6 ช่อง เหมือนแผ่นกระดานผู้เล่นรอบโต๊ะในภาพ) -->
+      <section class="lg:col-span-6 flex flex-col justify-between gap-2.5">
+        <div class="player-control-mat rounded-3xl p-3 sm:p-4 flex-1 flex flex-col justify-between">
+          
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 id="mat-header-title" class="font-extrabold text-sm sm:text-base text-slate-800">
+                🎛️ แผงจัดระบบฟาร์มอัจฉริยะ (เลือกการ์ดแล้ววางลงช่อง 1–6)
+              </h3>
+              <p class="text-[11px] sm:text-xs text-slate-600">
+                วางอุปกรณ์ให้ครบวงจรและตอบหลักการทำงานเพื่อรับโบนัสความเข้าใจระบบ
+              </p>
+            </div>
+            <button id="clear-board-btn" class="px-2.5 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold rounded-xl border border-rose-300 transition cursor-pointer whitespace-nowrap">
+              ล้างแผง ↻
+            </button>
+          </div>
+
+          <!-- 2x3 Grid of 6 Equipment Slots -->
+          <div id="control-slots-grid" class="grid grid-cols-3 grid-rows-2 gap-2 sm:gap-3 my-auto">
+            <!-- 6 Slots injected via JS -->
+          </div>
+
+          <!-- Bottom Action Bar: Submit / Evaluate Farm System -->
+          <div class="mt-3 pt-2.5 border-t-2 border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div id="selected-hint-text" class="text-xs font-bold text-slate-700">
+              👆 แตะที่ <strong>การ์ดอุปกรณ์</strong> ด้านล่างเพื่อวางลงแผงทันที!
+            </div>
+            <button id="evaluate-btn" type="button" class="px-4 py-2.5 bg-gradient-to-b from-green-500 to-green-700 hover:from-green-400 hover:to-green-600 text-white font-extrabold text-xs sm:text-sm rounded-2xl border-b-4 border-green-900 shadow-md active:translate-y-0.5 transition cursor-pointer whitespace-nowrap">
+              ✅ ส่งระบบฟาร์มของทีม A
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom: Player's Dealt Equipment Cards Hand (การ์ดอุปกรณ์ที่แจกให้ผู้เล่นเลือก) -->
+    <section class="green-tray-box rounded-3xl p-3 sm:p-4 relative z-20">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-white">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-lg">🃏</span>
+          <h3 id="hand-deck-title" class="font-extrabold text-sm sm:text-base">
+            การ์ดอุปกรณ์ที่ได้รับแจก (สุ่ม 10 ใบจากคลัง 17 ชนิด — แตะการ์ดเพื่อวางลงแผงทันที)
+          </h3>
+        </div>
+        <div class="flex items-center gap-1.5 ml-auto">
+          <button id="toggle-all-cards-btn" type="button" class="px-3 py-1 bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold rounded-full border border-amber-700 shadow-xs transition cursor-pointer">
+            📚 ดูคลังการ์ดทั้งหมด (17 ใบ)
+          </button>
+          <button id="redraw-hand-btn" type="button" class="px-3 py-1 bg-white/20 hover:bg-white/30 text-white text-xs font-bold rounded-full border border-white/50 transition cursor-pointer">
+            🔄 จั่วเปลี่ยนการ์ด (10 ใบ)
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills (shown when viewing full 17-card deck or filtering) -->
+      <div id="category-filter-bar" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-1.5 text-xs font-bold">
+        <button data-cat="all" class="cat-pill px-3 py-1 rounded-full bg-white text-green-900 shadow-xs cursor-pointer whitespace-nowrap">ทั้งหมด</button>
+        <button data-cat="power" class="cat-pill px-3 py-1 rounded-full bg-white/20 text-white hover:bg-white/30 cursor-pointer whitespace-nowrap">⚡ พลังงาน (3)</button>
+        <button data-cat="sense" class="cat-pill px-3 py-1 rounded-full bg-white/20 text-white hover:bg-white/30 cursor-pointer whitespace-nowrap">📡 ตรวจวัด (4)</button>
+        <button data-cat="connect" class="cat-pill px-3 py-1 rounded-full bg-white/20 text-white hover:bg-white/30 cursor-pointer whitespace-nowrap">📶 เชื่อมต่อ (3)</button>
+        <button data-cat="analyze" class="cat-pill px-3 py-1 rounded-full bg-white/20 text-white hover:bg-white/30 cursor-pointer whitespace-nowrap">🧠 วิเคราะห์/ควบคุม (3)</button>
+        <button data-cat="act" class="cat-pill px-3 py-1 rounded-full bg-white/20 text-white hover:bg-white/30 cursor-pointer whitespace-nowrap">💧 ปฏิบัติการ (4)</button>
+      </div>
+
+      <div id="hand-cards-row" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-2.5">
+        <!-- Equipment Cards injected via JS -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Interactive Modal 1: Device Working Mechanism Verification ("อธิบายว่าแต่ละอุปกรณ์ทำงานอย่างไร") -->
+  <div id="mechanism-modal" class="hidden fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="game-board-frame rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl anim-pop">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="mech-card-icon" class="w-14 h-14 rounded-2xl bg-amber-100 border-2 border-amber-700 flex items-center justify-center text-3xl flex-shrink-0">
+          💧
+        </div>
+        <div>
+          <span id="mech-role-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-300">
+            บทบาท: อุปกรณ์สั่งการ (Actuator)
+          </span>
+          <h3 id="mech-card-name" class="text-lg sm:text-xl font-extrabold text-stone-900 mt-0.5">
+            ปั๊มน้ำอัตโนมัติ
+          </h3>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 mb-3.5 text-xs sm:text-sm text-stone-800">
+        <strong class="text-amber-950">🔍 อธิบายหลักการทำงานของอุปกรณ์นี้ในระบบฟาร์ม:</strong>
+        <p class="text-xs text-stone-600 mt-0.5">เลือกคำอธิบายการทำงานที่ถูกต้องเพื่อรับโบนัส +50 คะแนนความเข้าใจระบบ!</p>
+      </div>
+
+      <div id="mech-options-list" class="space-y-2 mb-4">
+        <!-- 3 Multiple-choice explanation options injected via JS -->
+      </div>
+
+      <div class="flex justify-end">
+        <button id="mech-cancel-btn" class="px-4 py-2 text-xs font-bold text-stone-600 hover:text-stone-900 cursor-pointer">
+          ยกเลิกการวาง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Modal 2: Mission Evaluation & 2-Team Winner Comparison -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="game-board-frame rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl anim-pop my-auto">
+      <div class="text-center mb-3">
+        <div id="res-trophy" class="text-5xl mb-1">🏆🌾</div>
+        <h2 id="res-headline" class="font-box-title text-2xl sm:text-3xl font-bold text-green-800">
+          สรุปผลการสร้างฟาร์มอัจฉริยะ!
+        </h2>
+        <p id="res-subline" class="text-xs sm:text-sm text-stone-600">
+          ระบบประเมินความเหมาะสมของอุปกรณ์ ความสมบูรณ์ของวงจร IoT และความเข้าใจหลักการทำงาน
+        </p>
+      </div>
+
+      <!-- Comparison Cards (Supports both 2-Team Battle & Solo Mission Evaluation) -->
+      <div id="res-comparison-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- System Feedback & Synergy Breakdown -->
+      <div id="res-feedback-box" class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 mb-4 text-xs text-stone-800 space-y-1">
+        <!-- Detailed explanation injected dynamically -->
+      </div>
+
+      <!-- Share Challenge Link Box -->
+      <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3 mb-4">
+        <div class="flex items-center justify-between text-xs font-bold text-sky-900 mb-1.5">
+          <span>🔗 ลิงก์แชร์ต่อ & ท้าเพื่อนจัดระบบฟาร์มภารกิจนี้:</span>
+          <span id="modal-copied-badge" class="hidden text-green-600 font-extrabold">คัดลอกลิงก์แล้ว! ✓</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="modal-share-input" type="text" readonly class="w-full text-xs bg-white border border-sky-300 rounded-xl px-2.5 py-2 font-mono text-stone-700 focus:outline-none">
+          <button id="modal-copy-btn" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl whitespace-nowrap shadow active:scale-95 transition cursor-pointer">
+            คัดลอกลิงก์
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="modal-share-action-btn" class="flex-1 py-3 px-4 bg-gradient-to-b from-sky-400 to-sky-600 hover:from-sky-300 hover:to-sky-500 text-white font-extrabold rounded-2xl border-b-4 border-sky-800 shadow active:translate-y-0.5 transition cursor-pointer">
+          📲 แชร์ผลและลิงก์เกมให้เพื่อน
+        </button>
+        <button id="modal-next-round-btn" class="flex-1 py-3 px-4 bg-gradient-to-b from-green-500 to-green-700 hover:from-green-400 hover:to-green-600 text-white font-extrabold rounded-2xl border-b-4 border-green-900 shadow active:translate-y-0.5 transition cursor-pointer">
+          🚀 เล่นภารกิจถัดไป
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Modal 3: Game Rules ("ภารกิจสร้างฟาร์มอัจฉริยะ") -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="game-board-frame rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl anim-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-box-title text-xl sm:text-2xl font-bold text-green-900">
+          📜 กติกา: ภารกิจสร้างฟาร์มอัจฉริยะ
+        </h3>
+        <button id="close-rules-btn" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 font-bold text-stone-700 cursor-pointer">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-xs sm:text-sm text-stone-800 mb-4">
+        <li class="flex items-start gap-2">
+          <span class="bg-green-600 text-white font-bold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-xs">1</span>
+          <span><strong>แจกการ์ดอุปกรณ์:</strong> ระบบสุ่มแจกการ์ด 10 ใบจากคลังอุปกรณ์ 17 ชนิด (มีทั้งเทคโนโลยี Smart Farm และอุปกรณ์ทางเลือกแบบดั้งเดิมให้เปรียบเทียบ)</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="bg-green-600 text-white font-bold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-xs">2</span>
+          <span><strong>เลือกอุปกรณ์มาสร้างฟาร์ม:</strong> เลือกการ์ดอุปกรณ์ที่เหมาะสมที่สุดวางลงบนแผงควบคุม 6 ช่อง ภายใต้งบพลังงาน 10 หน่วย</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="bg-green-600 text-white font-bold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-xs">3</span>
+          <span><strong>อธิบายหลักการทำงาน:</strong> เมื่อวางการ์ดแต่ละใบ ให้เลือกอธิบายว่าอุปกรณ์นั้นทำงานอย่างไรในระบบฟาร์มเพื่อรับคะแนนความเข้าใจระบบ</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="bg-amber-600 text-white font-bold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-xs">4</span>
+          <span><strong>ทีมที่จัดระบบได้เหมาะสมที่สุดชนะ:</strong> ประเมินจากความสอดคล้องกับโจทย์ภารกิจ ความครบวงจร 5 ขั้นตอน IoT และความคุ้มค่าพลังงาน</span>
+        </li>
+      </ul>
+      <button id="start-play-rules-btn" class="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-extrabold rounded-2xl shadow cursor-pointer">
+        เข้าใจแล้ว เริ่มสร้างฟาร์มเลย!
+      </button>
+    </div>
+  </div>
+
+  <!-- Global Toast Banner -->
+  <div id="global-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-xl border border-stone-700 text-center max-w-[92vw]">
+    คัดลอกลิงก์เกมพร้อมข้อความชวนเพื่อนแล้ว! 🎉
+  </div>
+
+  <script>
+    /**
+     * Web Audio Sound Synthesizer (Prevents ReferenceError and provides tactile feedback)
+     */
+    const audio = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq, type, duration, vol = 0.16, delay = 0) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      },
+      cardPick() {
+        this.tone(540, 'sine', 0.07, 0.14);
+      },
+      placeTile() {
+        this.tone(440, 'triangle', 0.09, 0.18, 0);
+        this.tone(660, 'triangle', 0.14, 0.2, 0.06);
+      },
+      correctAnswer() {
+        this.tone(587.33, 'triangle', 0.12, 0.2, 0);
+        this.tone(880.0, 'triangle', 0.22, 0.22, 0.08);
+      },
+      wrongAnswer() {
+        this.tone(200, 'sawtooth', 0.16, 0.14, 0);
+        this.tone(160, 'sawtooth', 0.18, 0.14, 0.07);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.tone(f, 'triangle', 0.25, 0.22, i * 0.09);
+        });
+      }
+    };
+
+    /**
+     * 17 Smart Farm & Alternative Equipment Cards
+     * Categorized across the 5 IoT stages: power | sense | connect | analyze | act
+     * Includes both Smart IoT devices and traditional/wasteful alternatives so players can analyze & compare!
+     */
+    const EQUIPMENT_DECK = [
+      // --- 1. หมวดพลังงาน (Energy: 3 cards) ---
+      {
+        id: 'solar',
+        name: 'แผงโซลาร์เซลล์ (Solar Cell)',
+        shortName: 'โซลาร์เซลล์',
+        role: 'power',
+        roleLabel: 'พลังงาน (Energy)',
+        tier: 'smart',
+        cost: 1,
+        icon: '☀️',
+        mapFx: 'map-fx-solar',
+        summary: 'แปลงแสงอาทิตย์เป็นไฟฟ้าสะอาดเลี้ยงอุปกรณ์กลางแจ้ง',
+        questionOptions: [
+          { text: 'แปลงพลังงานแสงอาทิตย์เป็นไฟฟ้ากระแสตรง เก็บลงแบตเตอรี่เพื่อเลี้ยงเซนเซอร์และปั๊มน้ำได้อย่างยั่งยืน', correct: true },
+          { text: 'วัดปริมาณน้ำฝนและความชื้นในอากาศล่วงหน้าด้วยคลื่นแม่เหล็กไฟฟ้า', correct: false },
+          { text: 'ดูดน้ำบาดาลขึ้นมาเก็บไว้บนหอถังสูงโดยไม่ต้องใช้มอเตอร์ไฟฟ้า', correct: false }
+        ]
+      },
+      {
+        id: 'wind',
+        name: 'กังหันลมผลิตไฟฟ้า (Wind Turbine)',
+        shortName: 'กังหันลมไฟฟ้า',
+        role: 'power',
+        roleLabel: 'พลังงาน (Energy)',
+        tier: 'smart',
+        cost: 2,
+        icon: '🌬️',
+        mapFx: 'map-fx-wind',
+        summary: 'ผลิตไฟฟ้าจากแรงลม เหมาะกับพื้นที่โล่งและดอยสูง',
+        questionOptions: [
+          { text: 'เปลี่ยนพลังงานจลน์จากกระแสลมเป็นพลังงานไฟฟ้าจ่ายให้สถานีตรวจวัดและระบบรดน้ำในพื้นที่ลมแรงหรือบนดอยสูง', correct: true },
+          { text: 'เป่าลมไล่แมลงศัตรูพืชและลดความชื้นในดินให้แห้งเร็วขึ้น', correct: false },
+          { text: 'ส่งสัญญาณอินเทอร์เน็ตความเร็วสูงผ่านใบพัดกังหันไปยังสมาร์ทโฟน', correct: false }
+        ]
+      },
+      {
+        id: 'diesel',
+        name: 'เครื่องปั่นไฟดีเซล (Diesel Generator)',
+        shortName: 'เครื่องปั่นไฟดีเซล',
+        role: 'power',
+        roleLabel: 'พลังงาน (ทางเลือก)',
+        tier: 'legacy',
+        cost: 3,
+        icon: '⛽',
+        mapFx: 'map-fx-diesel',
+        summary: 'ผลิตไฟจากน้ำมันเชื้อเพลิง ต้นทุนสูงและปล่อยมลพิษ',
+        questionOptions: [
+          { text: 'เผาไหม้น้ำมันดีเซลเพื่อปั่นกระแสไฟฟ้าสำรอง แต่มีค่าใช้จ่ายเชื้อเพลิงสูง ต้องเติมน้ำมันเอง และปล่อยควันเสีย', correct: true },
+          { text: 'ผลิตพลังงานสะอาดไร้คาร์บอน 100% โดยไม่ต้องเติมเชื้อเพลิงตลอดอายุการใช้งาน', correct: false },
+          { text: 'วิเคราะห์ค่าธาตุอาหาร NPK ในดินและสั่งเปิดวาล์วน้ำหยดอัตโนมัติ', correct: false }
+        ]
+      },
+
+      // --- 2. หมวดตรวจวัด/เซนเซอร์ (Sensor: 4 cards) ---
+      {
+        id: 'soil',
+        name: 'เซนเซอร์วัดความชื้นดิน (Soil Moisture)',
+        shortName: 'เซนเซอร์ความชื้นดิน',
+        role: 'sense',
+        roleLabel: 'ตรวจวัด (Sensor)',
+        tier: 'smart',
+        cost: 1,
+        icon: '🌡️',
+        mapFx: 'map-fx-soil',
+        summary: 'วัดระดับน้ำในชั้นดินแบบเรียลไทม์ส่งเข้าสู่ระบบ',
+        questionOptions: [
+          { text: 'วัดค่าความชื้นสัมพัทธ์ในดินแล้วแปลงเป็นสัญญาณดิจิทัลส่งไปยังหน่วยประมวลผลเพื่อตัดสินใจรดน้ำ', correct: true },
+          { text: 'สูบน้ำจากคลองชลประทานขึ้นมาฉีดพ่นใส่ใบพืชโดยตรงเมื่ออากาศร้อน', correct: false },
+          { text: 'กางสแลนบังแดดเหนือแปลงผักโดยอัตโนมัติเมื่อถึงเวลาเที่ยงวัน', correct: false }
+        ]
+      },
+      {
+        id: 'weather',
+        name: 'สถานีตรวจวัดสภาพอากาศ (Weather Station)',
+        shortName: 'สถานีอากาศ',
+        role: 'sense',
+        roleLabel: 'ตรวจวัด (Sensor)',
+        tier: 'smart',
+        cost: 2,
+        icon: '⛅',
+        mapFx: 'map-fx-weather',
+        summary: 'วัดอุณหภูมิ ความชื้นอากาศ แสงแดด และปริมาณฝน',
+        questionOptions: [
+          { text: 'ตรวจวัดอุณหภูมิ ความชื้นสัมพัทธ์ ความเข้มแสง และปริมาณน้ำฝน เพื่อปรับแผนการให้น้ำและป้องกันโรคพืช', correct: true },
+          { text: 'ทำหน้าที่เป็นแบตเตอรี่สำรองไฟฟ้าให้ปั๊มน้ำขนาดใหญ่ตลอด 24 ชั่วโมง', correct: false },
+          { text: 'ฉีดพ่นปุ๋ยน้ำชีวภาพทางอากาศครอบคลุมพื้นที่ 50 ไร่ใน 10 นาที', correct: false }
+        ]
+      },
+      {
+        id: 'npk',
+        name: 'เซนเซอร์วัดค่า NPK และ pH ดิน',
+        shortName: 'เซนเซอร์ NPK & pH',
+        role: 'sense',
+        roleLabel: 'ตรวจวัด (Sensor)',
+        tier: 'smart',
+        cost: 2,
+        icon: '🧪',
+        mapFx: 'map-fx-npk',
+        summary: 'ตรวจวัดแร่ธาตุหลัก (N-P-K) และความเป็นกรด-ด่างในดิน',
+        questionOptions: [
+          { text: 'วิเคราะห์ปริมาณธาตุไนโตรเจน ฟอสฟอรัส โพแทสเซียม และค่า pH ในดิน เพื่อให้ระบบจ่ายปุ๋ยได้ตรงตามความต้องการของพืช', correct: true },
+          { text: 'กระจายสัญญาณ Wi-Fi ระยะไกล 10 กิโลเมตรให้โดรนการเกษตร', correct: false },
+          { text: 'ตั้งเวลาเปิด-ปิดไฟส่องสว่างในโรงเรือนด้วยเฟืองกลไกไขลาน', correct: false }
+        ]
+      },
+      {
+        id: 'thermo',
+        name: 'เครื่องวัดอุณหภูมิแบบปรอทแขวน',
+        shortName: 'เทอร์โมมิเตอร์ปรอท',
+        role: 'sense',
+        roleLabel: 'ตรวจวัด (ดั้งเดิม)',
+        tier: 'legacy',
+        cost: 1,
+        icon: '🌡️',
+        mapFx: 'map-fx-thermo',
+        summary: 'อ่านค่าด้วยสายตาหน้าแปลง ไม่สามารถส่งข้อมูลอัตโนมัติ',
+        questionOptions: [
+          { text: 'แสดงอุณหภูมิอากาศผ่านการขยายตัวของของเหลวในหลอดแก้ว ผู้ดูแลต้องเดินไปอ่านค่าด้วยตาเปล่าและส่งข้อมูลเข้าระบบไม่ได้', correct: true },
+          { text: 'ส่งข้อมูลอุณหภูมิขึ้นคลาวด์ AI แบบเรียลไทม์ผ่านดาวเทียมอัตโนมัติ', correct: false },
+          { text: 'สั่งเปิด-ปิดวาล์วน้ำหยดได้เองทันทีเมื่อดินแห้ง', correct: false }
+        ]
+      },
+
+      // --- 3. หมวดเชื่อมต่อ (Connectivity: 3 cards) ---
+      {
+        id: 'wifi',
+        name: 'ระบบ Wi-Fi / IoT Gateway',
+        shortName: 'ระบบ Wi-Fi / IoT',
+        role: 'connect',
+        roleLabel: 'เชื่อมต่อ (Network)',
+        tier: 'smart',
+        cost: 1,
+        icon: '📶',
+        mapFx: 'map-fx-wifi',
+        summary: 'เชื่อมต่อข้อมูลความเร็วสูง เหมาะกับโรงเรือนหรือใกล้บ้าน',
+        questionOptions: [
+          { text: 'เชื่อมต่อรับ-ส่งข้อมูลความเร็วสูงระหว่างเซนเซอร์ คลาวด์ AI และตู้ควบคุมในระยะใกล้ถึงปานกลาง เช่น โรงเรือนเกษตร', correct: true },
+          { text: 'กักเก็บน้ำฝนไว้ใช้ในฤดูแล้งและกรองตะกอนดินก่อนเข้าสู่แปลงปลูก', correct: false },
+          { text: 'ผลิตกระแสไฟฟ้าจากความร้อนใต้ดินเพื่อจ่ายให้หลอดไฟในฟาร์ม', correct: false }
+        ]
+      },
+      {
+        id: 'lora',
+        name: 'เครือข่าย LoRaWAN ระยะไกล',
+        shortName: 'เครือข่าย LoRaWAN',
+        role: 'connect',
+        roleLabel: 'เชื่อมต่อ (ระยะไกล)',
+        tier: 'smart',
+        cost: 2,
+        icon: '📡',
+        mapFx: 'map-fx-lora',
+        summary: 'ส่งข้อมูลระยะไกล 5–15 กม. กินไฟต่ำมาก ไม่ง้อเน็ตมือถือ',
+        questionOptions: [
+          { text: 'ส่งข้อมูลจากเซนเซอร์ระยะไกลหลายกิโลเมตรโดยใช้พลังงานต่ำมาก เหมาะกับไร่ขนาดใหญ่หรือสวนบนดอยที่ไม่มีสัญญาณ Wi-Fi', correct: true },
+          { text: 'ฉีดพ่นน้ำแรงดันสูงท่วมแปลงนาตลอดเวลาโดยไม่ต้องใช้ไฟฟ้า', correct: false },
+          { text: 'ถ่ายภาพมุมสูงความละเอียด 4K เพื่อตรวจนับจำนวนผลผลิตบนต้น', correct: false }
+        ]
+      },
+      {
+        id: 'paper',
+        name: 'สมุดจดบันทึกภาคสนาม (Paper Logbook)',
+        shortName: 'สมุดจดบันทึก',
+        role: 'connect',
+        roleLabel: 'บันทึก (ไม่อัตโนมัติ)',
+        tier: 'legacy',
+        cost: 1,
+        icon: '📒',
+        mapFx: 'map-fx-paper',
+        summary: 'จดข้อมูลลงกระดาษด้วยมือ ล่าช้าและสั่งงานอุปกรณ์ไม่ได้',
+        questionOptions: [
+          { text: 'บันทึกข้อมูลการรดน้ำและสภาพอากาศลงกระดาษด้วยมือ ทำให้วิเคราะห์ย้อนหลังได้ช้าและไม่สามารถเชื่อมต่อไปสั่งงานเครื่องจักรอัตโนมัติ', correct: true },
+          { text: 'ประมวลผลข้อมูลด้วยปัญญาประดิษฐ์และแจ้งเตือนผ่านมือถือทันที', correct: false },
+          { text: 'ควบคุมแรงดันน้ำในท่อส่งหลักให้คงที่ตลอด 24 ชั่วโมง', correct: false }
+        ]
+      },
+
+      // --- 4. หมวดวิเคราะห์/ควบคุม (Control & AI: 3 cards) ---
+      {
+        id: 'ai',
+        name: 'แอปวิเคราะห์ข้อมูล AI (Smart AI App)',
+        shortName: 'แอปวิเคราะห์ AI',
+        role: 'analyze',
+        roleLabel: 'วิเคราะห์ (AI Brain)',
+        tier: 'smart',
+        cost: 2,
+        icon: '🧠',
+        mapFx: 'map-fx-ai',
+        summary: 'วิเคราะห์ข้อมูลเซนเซอร์และพยากรณ์อากาศเพื่อสั่งงานแม่นยำ',
+        questionOptions: [
+          { text: 'ประมวลผลข้อมูลจากเซนเซอร์ร่วมกับพยากรณ์อากาศบนคลาวด์ เพื่อคำนวณปริมาณน้ำและปุ๋ยที่เหมาะสมที่สุดแล้วสั่งงานอัตโนมัติ', correct: true },
+          { text: 'ทำหน้าที่เป็นท่อส่งน้ำหลักจากแม่น้ำเข้าสู่แปลงเกษตร', correct: false },
+          { text: 'ผลิตไฟฟ้าจากแสงอาทิตย์ในเวลากลางคืน', correct: false }
+        ]
+      },
+      {
+        id: 'plc',
+        name: 'ตู้ควบคุมอัตโนมัติ PLC (Auto Controller)',
+        shortName: 'ตู้ควบคุม PLC',
+        role: 'analyze',
+        roleLabel: 'ควบคุม (Controller)',
+        tier: 'smart',
+        cost: 2,
+        icon: '🎛️',
+        mapFx: 'map-fx-plc',
+        summary: 'สมองกลควบคุมหน้างาน สั่งเปิด-ปิดปั๊มและวาล์วตามเงื่อนไข',
+        questionOptions: [
+          { text: 'รับค่าจากเซนเซอร์หน้างานและสั่งเปิด-ปิดรีเลย์ปั๊มน้ำหรือวาล์วตามเงื่อนไขที่ตั้งไว้ได้อย่างแม่นยำและทนทาน', correct: true },
+          { text: 'บินสำรวจโรคพืชเหนือแปลงข้าวโพดด้วยกล้องอินฟราเรด', correct: false },
+          { text: 'วัดค่าความเค็มและแร่ธาตุในน้ำบาดาลด้วยสารเคมี', correct: false }
+        ]
+      },
+      {
+        id: 'mechtimer',
+        name: 'นาฬิกาตั้งเวลาแบบไขลาน (Mechanical Timer)',
+        shortName: 'นาฬิกาตั้งเวลาไขลาน',
+        role: 'analyze',
+        roleLabel: 'ควบคุม (พื้นฐาน)',
+        tier: 'legacy',
+        cost: 1,
+        icon: '⏲️',
+        mapFx: 'map-fx-mechtimer',
+        summary: 'เปิด-ปิดน้ำตามเวลาตายตัว แม้ฝนตกหนักก็ยังรดน้ำซ้ำ',
+        questionOptions: [
+          { text: 'เปิด-ปิดน้ำตามรอบเวลาตายตัวที่หมุนตั้งไว้ แต่ไม่รับรู้ความชื้นดินหรือฝนตก จึงอาจรดน้ำซ้ำซ้อนจนสิ้นเปลืองและรากเน่า', correct: true },
+          { text: 'เชื่อมต่อข้อมูลพยากรณ์อากาศจากดาวเทียมเพื่อหยุดรดน้ำอัตโนมัติเมื่อฝนตก', correct: false },
+          { text: 'วิเคราะห์ภาพถ่ายใบพืชด้วย AI เพื่อวินิจฉัยโรคขาดธาตุอาหาร', correct: false }
+        ]
+      },
+
+      // --- 5. หมวดปฏิบัติการ (Actuator: 4 cards) ---
+      {
+        id: 'pump',
+        name: 'ปั๊มน้ำอัตโนมัติ (Smart Water Pump)',
+        shortName: 'ปั๊มน้ำอัตโนมัติ',
+        role: 'act',
+        roleLabel: 'ปฏิบัติการ (Actuator)',
+        tier: 'smart',
+        cost: 2,
+        icon: '🚰',
+        mapFx: 'map-fx-pump',
+        summary: 'สูบส่งน้ำเข้าสู่ระบบแปลงปลูกตามคำสั่งควบคุมอัจฉริยะ',
+        questionOptions: [
+          { text: 'รับสัญญาณสั่งการจากระบบควบคุม IoT เพื่อสูบส่งน้ำจากแหล่งน้ำเข้าสู่ท่อจ่ายน้ำเฉพาะช่วงเวลาที่พืชต้องการ', correct: true },
+          { text: 'ตรวจวัดค่าความเป็นกรด-ด่าง (pH) และอุณหภูมิของดินในแปลง', correct: false },
+          { text: 'เก็บข้อมูลการเจริญเติบโตของพืชลงสมุดบันทึกกระดาษ', correct: false }
+        ]
+      },
+      {
+        id: 'drip',
+        name: 'วาล์วน้ำหยดอัจฉริยะ (Smart Drip Valve)',
+        shortName: 'วาล์วน้ำหยด',
+        role: 'act',
+        roleLabel: 'ปฏิบัติการ (Actuator)',
+        tier: 'smart',
+        cost: 2,
+        icon: '💧',
+        mapFx: 'map-fx-drip',
+        summary: 'หยดน้ำตรงโคนรากพืชเฉพาะโซนที่แห้ง ประหยัดน้ำสูงสุด',
+        questionOptions: [
+          { text: 'เปิด-ปิดวาล์วโซลินอยด์ปล่อยน้ำหยดลงบริเวณรากพืชทีละโซนตามค่าความชื้นดิน ลดการระเหยและประหยัดน้ำได้สูงสุด', correct: true },
+          { text: 'พ่นน้ำกระจายฟุ้งขึ้นฟ้าตลอด 24 ชั่วโมงเพื่อลดฝุ่นละออง', correct: false },
+          { text: 'ผลิตกระแสไฟฟ้าจากแรงดันน้ำไหลในท่อส่งหลัก', correct: false }
+        ]
+      },
+      {
+        id: 'drone',
+        name: 'โดรนสำรวจและพ่นชีวภาพ (Agri-Drone)',
+        shortName: 'โดรนเกษตร',
+        role: 'act',
+        roleLabel: 'ปฏิบัติการ (Drone)',
+        tier: 'smart',
+        cost: 3,
+        icon: '🚁',
+        mapFx: 'map-fx-drone',
+        summary: 'บินสำรวจสุขภาพพืชด้วยกล้อง NDVI และพ่นสารชีวภาพเฉพาะจุด',
+        questionOptions: [
+          { text: 'บินสำรวจแปลงขนาดใหญ่ด้วยกล้องตรวจสุขภาพพืชและฉีดพ่นปุ๋ยน้ำหรือสารชีวภาพเฉพาะจุดที่มีปัญหา ลดแรงงานและสารเคมี', correct: true },
+          { text: 'ฝังตัวอยู่ใต้ดินเพื่อวัดปริมาณแร่ธาตุฟอสฟอรัสและโพแทสเซียม', correct: false },
+          { text: 'ทำหน้าที่เป็นตัวกระจายสัญญาณอินเทอร์เน็ตหลักให้บ้านพักคนงาน', correct: false }
+        ]
+      },
+      {
+        id: 'flood',
+        name: 'สปริงเกลอร์เปิดแรงดันสูงตลอดเวลา',
+        shortName: 'สปริงเกลอร์เปิดตลอด',
+        role: 'act',
+        roleLabel: 'ปฏิบัติการ (สิ้นเปลือง)',
+        tier: 'legacy',
+        cost: 2,
+        icon: '🌊',
+        mapFx: 'map-fx-flood',
+        summary: 'ฉีดน้ำปริมาณมากตลอดเวลา สิ้นเปลืองน้ำและพลังงานสูง',
+        questionOptions: [
+          { text: 'ฉีดพ่นน้ำปริมาณมากครอบคลุมพื้นที่ตลอดเวลาโดยไม่ควบคุมตามความชื้นดิน ทำให้สูญเสียน้ำไปกับการระเหยและสิ้นเปลืองไฟ', correct: true },
+          { text: 'จ่ายน้ำหยดเฉพาะโคนต้นพืชตามคำสั่งของเซนเซอร์ความชื้นดินอย่างแม่นยำ', correct: false },
+          { text: 'ตรวจจับแมลงศัตรูพืชในเวลากลางคืนด้วยกล้องจับความร้อน', correct: false }
+        ]
+      }
+    ];
+
+    /**
+     * 4 Smart Farm Mission Scenarios
+     */
+    const MISSIONS = [
+      {
+        id: 1,
+        title: 'สวนเมล่อนโรงเรือนอัจฉริยะ ประหยัดน้ำและปุ๋ยแม่นยำ',
+        desc: 'เป้าหมาย: ตรวจวัดความชื้นและธาตุอาหาร NPK ในดิน ส่งข้อมูลผ่าน Wi-Fi ให้ AI สั่งเปิดวาล์วน้ำหยดอัตโนมัติด้วยพลังงานแสงอาทิตย์',
+        idealIds: ['solar', 'soil', 'npk', 'wifi', 'ai', 'drip'],
+        discouragedIds: ['diesel', 'flood', 'paper', 'thermo']
+      },
+      {
+        id: 2,
+        title: 'ไร่ข้าวโพดพื้นที่กว้าง 100 ไร่ ไร้สัญญาณอินเทอร์เน็ตบ้าน',
+        desc: 'เป้าหมาย: ตรวจวัดความชื้นดินและสภาพอากาศ ส่งข้อมูลระยะไกลผ่าน LoRaWAN ควบคุมด้วยตู้ PLC และใช้โดรนสำรวจพ่นชีวภาพ',
+        idealIds: ['solar', 'soil', 'weather', 'lora', 'plc', 'drone'],
+        discouragedIds: ['wifi', 'paper', 'flood', 'diesel']
+      },
+      {
+        id: 3,
+        title: 'สวนผลไม้บนดอยสูง ลมแรงและขาดแคลนแหล่งน้ำ',
+        desc: 'เป้าหมาย: ใช้กังหันลมหรือโซลาร์เซลล์ผลิตไฟฟ้า ตรวจวัดความชื้นดิน ส่งสัญญาณ LoRaWAN ควบคุมปั๊มน้ำและวาล์วน้ำหยดประหยัดน้ำ',
+        idealIds: ['wind', 'soil', 'lora', 'ai', 'pump', 'drip'],
+        discouragedIds: ['diesel', 'flood', 'mechtimer', 'paper']
+      },
+      {
+        id: 4,
+        title: 'แปลงผักออร์แกนิกครบวงจร ลดต้นทุนแรงงาน 100%',
+        desc: 'เป้าหมาย: ออกแบบระบบอัตโนมัติครบทั้ง 5 ส่วน (พลังงานสะอาด + ตรวจวัด + เชื่อมต่อ + วิเคราะห์/ควบคุม + สั่งการ) ภายใต้งบ 10 หน่วย',
+        idealIds: ['solar', 'soil', 'weather', 'wifi', 'ai', 'pump'],
+        discouragedIds: ['diesel', 'paper', 'thermo', 'flood']
+      }
+    ];
+
+    const MAX_BUDGET = 10;
+    const SLOT_COUNT = 6;
+    const HAND_DEAL_SIZE = 10;
+
+    const state = {
+      twoTeamMode: true,
+      currentTeam: 'A', // 'A' or 'B'
+      missionIndex: 0,
+      seedCode: '',
+      showAllCards: false,
+      activeCategory: 'all',
+      dealtCardIds: [],
+      selectedHandCardId: null,
+      targetSlotIndex: null,
+      pendingSlotIndex: null,
+      pendingCardId: null,
+      teamBoards: {
+        A: Array(SLOT_COUNT).fill(null),
+        B: Array(SLOT_COUNT).fill(null)
+      },
+      teamMastery: {
+        A: new Set(),
+        B: new Set()
+      }
+    };
+
+    // DOM References
+    const controlSlotsGrid = document.getElementById('control-slots-grid');
+    const handCardsRow = document.getElementById('hand-cards-row');
+    const mechanismModal = document.getElementById('mechanism-modal');
+    const resultModal = document.getElementById('result-modal');
+    const rulesModal = document.getElementById('rules-modal');
+
+    /**
+     * Seeded PRNG & URL Query Parameters (?mission=1&mode=2p&seed=...)
+     */
+    function generateSeedCode() {
+      return Math.random().toString(36).substring(2, 8);
+    }
+
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createSeededRng(seedStr) {
+      let s = hashString(seedStr);
+      return function() {
+        s = (s + 0x6D2B79F5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function dealHandFromSeed(seedStr) {
+      state.seedCode = seedStr;
+      const rng = createSeededRng(seedStr + '_m' + state.missionIndex);
+      const mission = MISSIONS[state.missionIndex];
+
+      // Guarantee at least 5 ideal mission cards are included in the 10-card dealt hand so the mission is always solvable!
+      const mustInclude = [...mission.idealIds].sort(() => rng() - 0.5).slice(0, 5);
+      const remainingPool = EQUIPMENT_DECK
+        .map(c => c.id)
+        .filter(id => !mustInclude.includes(id))
+        .sort(() => rng() - 0.5);
+
+      const combined = [...mustInclude, ...remainingPool.slice(0, HAND_DEAL_SIZE - mustInclude.length)];
+      state.dealtCardIds = combined.sort(() => rng() - 0.5);
+    }
+
+    function applyUrlParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const m = parseInt(params.get('mission'), 10);
+        const mode = params.get('mode');
+        const seed = params.get('seed');
+        if (!isNaN(m) && m >= 1 && m <= MISSIONS.length) {
+          state.missionIndex = m - 1;
+          document.getElementById('challenge-url-tag').classList.remove('hidden');
+        }
+        if (mode === 'solo') {
+          state.twoTeamMode = false;
+        } else if (mode === '2p') {
+          state.twoTeamMode = true;
+        }
+        if (seed && /^[a-z0-9]{4,12}$/i.test(seed)) {
+          state.seedCode = seed;
+          document.getElementById('challenge-url-tag').classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function buildShareableURL() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('mission', String(state.missionIndex + 1));
+        url.searchParams.set('mode', state.twoTeamMode ? '2p' : 'solo');
+        url.searchParams.set('seed', state.seedCode || generateSeedCode());
+        return url.toString();
+      } catch (e) {
+        return `${window.location.href.split('?')[0]}?mission=${state.missionIndex + 1}&mode=${state.twoTeamMode ? '2p' : 'solo'}&seed=${state.seedCode}`;
+      }
+    }
+
+    /**
+     * Helpers for Current Team State
+     */
+    function getActiveBoard() {
+      return state.teamBoards[state.currentTeam];
+    }
+
+    function getActiveMastery() {
+      return state.teamMastery[state.currentTeam];
+    }
+
+    function getUsedBudget(boardArr) {
+      return boardArr.reduce((sum, cardId) => {
+        if (!cardId) return sum;
+        const card = EQUIPMENT_DECK.find(c => c.id === cardId);
+        return sum + (card ? card.cost : 0);
+      }, 0);
+    }
+
+    /**
+     * Update Top Mission Header, Mode Labels & Live Farm Map Animations
+     */
+    function syncAllUI() {
+      const mission = MISSIONS[state.missionIndex];
+      document.getElementById('mission-badge').textContent = `ภารกิจที่ ${mission.id}/${MISSIONS.length}`;
+      document.getElementById('mission-title').textContent = mission.title;
+      document.getElementById('mission-desc').innerHTML = `<strong>${mission.desc.split(':')[0]}:</strong>${mission.desc.split(':')[1]}`;
+
+      document.getElementById('mode-label').textContent = state.twoTeamMode ? 'โหมด: แข่ง 2 ทีม' : 'โหมด: เล่นเดี่ยว/ทีมเดียว';
+
+      const teamAvatar = document.getElementById('team-avatar');
+      const teamTitle = document.getElementById('team-turn-title');
+      const evalBtn = document.getElementById('evaluate-btn');
+
+      if (state.twoTeamMode) {
+        if (state.currentTeam === 'A') {
+          teamAvatar.textContent = 'A';
+          teamAvatar.className = 'w-8 h-8 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center text-sm shadow';
+          teamTitle.textContent = 'ตาของ: ทีม A';
+          teamTitle.className = 'text-xs sm:text-sm font-extrabold text-blue-900';
+          evalBtn.textContent = '✅ ส่งระบบทีม A (สลับให้ทีม B)';
+        } else {
+          teamAvatar.textContent = 'B';
+          teamAvatar.className = 'w-8 h-8 rounded-full bg-rose-600 text-white font-extrabold flex items-center justify-center text-sm shadow';
+          teamTitle.textContent = 'ตาของ: ทีม B';
+          teamTitle.className = 'text-xs sm:text-sm font-extrabold text-rose-900';
+          evalBtn.textContent = '🏆 ส่งระบบทีม B และตัดสินผล!';
+        }
+      } else {
+        teamAvatar.textContent = '🌱';
+        teamAvatar.className = 'w-8 h-8 rounded-full bg-green-600 text-white font-extrabold flex items-center justify-center text-sm shadow';
+        teamTitle.textContent = 'ทีมผู้สร้างฟาร์มอัจฉริยะ';
+        teamTitle.className = 'text-xs sm:text-sm font-extrabold text-green-900';
+        evalBtn.textContent = '✅ ตรวจสอบและประเมินฟาร์ม!';
+      }
+
+      const board = getActiveBoard();
+      const usedBudget = getUsedBudget(board);
+      const budgetEl = document.getElementById('budget-display');
+      budgetEl.textContent = `งบพลังงาน: ${usedBudget} / ${MAX_BUDGET} หน่วย`;
+      budgetEl.className = usedBudget > MAX_BUDGET
+        ? 'text-[11px] font-extrabold text-red-600'
+        : 'text-[11px] font-bold text-amber-800';
+
+      const masteryCount = getActiveMastery().size;
+      const placedCount = board.filter(Boolean).length;
+      document.getElementById('mastery-score-display').textContent = `${masteryCount} / ${placedCount} ชิ้น`;
+
+      renderControlSlots();
+      renderHandCards();
+      updateFarmMapVisuals(board);
+    }
+
+    /**
+     * Render 6-Slot Smart Farm Control Mat
+     */
+    function renderControlSlots() {
+      const board = getActiveBoard();
+      const mastery = getActiveMastery();
+      controlSlotsGrid.innerHTML = '';
+
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const cardId = board[i];
+        const slotEl = document.createElement('div');
+
+        if (cardId) {
+          const card = EQUIPMENT_DECK.find(c => c.id === cardId);
+          const isExplained = mastery.has(cardId);
+          slotEl.className = 'board-slot slot-filled rounded-2xl p-2 flex flex-col items-center justify-between text-center relative min-h-[104px] sm:min-h-[118px]';
+          slotEl.innerHTML = `
+            <div class="w-full flex items-center justify-between text-[10px] font-bold">
+              <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded-md border border-amber-300">⚡${card.cost}</span>
+              <button type="button" data-remove="${i}" title="นำการ์ดออก" class="w-6 h-6 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <div class="text-2xl sm:text-3xl my-0.5 pointer-events-none">${card.icon}</div>
+            <div class="text-[11px] sm:text-xs font-extrabold text-stone-800 leading-tight pointer-events-none">${card.shortName}</div>
+            <button type="button" data-explain="${card.id}" class="mt-1 w-full text-[9px] sm:text-[10px] font-extrabold px-1.5 py-1 rounded-full cursor-pointer ${isExplained ? 'bg-green-100 text-green-800 border border-green-400' : 'bg-amber-200 text-amber-950 animate-pulse'}">
+              ${isExplained ? '✓ อธิบายแล้ว' : '❓ อธิบายการทำงาน'}
+            </button>
+          `;
+
+          slotEl.querySelector(`[data-remove="${i}"]`).addEventListener('click', (e) => {
+            e.stopPropagation();
+            audio.cardPick();
+            board[i] = null;
+            if (state.targetSlotIndex === i) state.targetSlotIndex = null;
+            syncAllUI();
+            showToast(`นำ "${card.shortName}" ออกจากช่องที่ ${i + 1} แล้ว`);
+          });
+
+          slotEl.querySelector(`[data-explain="${card.id}"]`).addEventListener('click', (e) => {
+            e.stopPropagation();
+            openMechanismQuiz(card.id, i, true);
+          });
+        } else {
+          const isTargeted = state.targetSlotIndex === i;
+          const isReady = Boolean(state.selectedHandCardId);
+          slotEl.className = `board-slot ${isTargeted ? 'slot-targeted' : ''} ${isReady ? 'slot-ready' : ''} cursor-pointer rounded-2xl p-2 flex flex-col items-center justify-center text-center min-h-[104px] sm:min-h-[118px]`;
+          slotEl.innerHTML = `
+            <span class="text-lg sm:text-xl font-extrabold ${isTargeted ? 'text-sky-600' : 'text-slate-400'} pointer-events-none">${isTargeted ? '🎯' : '+'}</span>
+            <span class="text-[10px] sm:text-xs font-bold ${isTargeted ? 'text-sky-800' : 'text-slate-500'} mt-0.5 pointer-events-none">
+              ${isTargeted ? `เลือกช่องที่ ${i + 1} แล้ว` : (isReady ? 'แตะวางตรงนี้' : `ช่องว่างที่ ${i + 1}`)}
+            </span>
+          `;
+
+          // Support Drag-and-Drop onto empty slots
+          slotEl.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            slotEl.classList.add('slot-ready');
+          });
+          slotEl.addEventListener('dragleave', () => {
+            if (!state.selectedHandCardId) slotEl.classList.remove('slot-ready');
+          });
+          slotEl.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const droppedCardId = e.dataTransfer.getData('text/plain');
+            if (droppedCardId) {
+              attemptPlaceCard(i, droppedCardId);
+            }
+          });
+
+          // Clicking an empty slot either places a selected card OR targets this slot for the next card tapped!
+          slotEl.addEventListener('click', () => {
+            if (state.selectedHandCardId) {
+              attemptPlaceCard(i, state.selectedHandCardId);
+            } else {
+              audio.cardPick();
+              state.targetSlotIndex = state.targetSlotIndex === i ? null : i;
+              document.getElementById('selected-hint-text').innerHTML = state.targetSlotIndex !== null
+                ? `🎯 เลือก <strong>ช่องที่ ${i + 1}</strong> แล้ว — แตะการ์ดด้านล่างเพื่อวางลงช่องนี้!`
+                : '👆 แตะที่ <strong>การ์ดอุปกรณ์</strong> ด้านล่างเพื่อวางลงแผงทันที!';
+              renderControlSlots();
+            }
+          });
+        }
+
+        controlSlotsGrid.appendChild(slotEl);
+      }
+    }
+
+    /**
+     * Render Hand Equipment Cards Deck (Supports 10-Card Dealt Hand OR Full 17-Card Library + Category Filter)
+     */
+    function renderHandCards() {
+      const board = getActiveBoard();
+      const placedSet = new Set(board.filter(Boolean));
+      handCardsRow.innerHTML = '';
+
+      const titleEl = document.getElementById('hand-deck-title');
+      const toggleBtn = document.getElementById('toggle-all-cards-btn');
+
+      if (state.showAllCards) {
+        titleEl.textContent = `คลังการ์ดอุปกรณ์ Smart Farm ทั้งหมด (${EQUIPMENT_DECK.length} ชนิด — แตะการ์ดเพื่อวางลงแผงทันที)`;
+        toggleBtn.textContent = '🃏 กลับไปดูการ์ดที่สุ่มแจก (10 ใบ)';
+      } else {
+        titleEl.textContent = `การ์ดอุปกรณ์ที่ได้รับแจก (สุ่ม ${state.dealtCardIds.length} ใบจากคลัง ${EQUIPMENT_DECK.length} ชนิด — แตะการ์ดเพื่อวางลงแผงทันที)`;
+        toggleBtn.textContent = `📚 ดูคลังการ์ดทั้งหมด (${EQUIPMENT_DECK.length} ใบ)`;
+      }
+
+      // Update Category Filter Pills active state
+      document.querySelectorAll('.cat-pill').forEach(pill => {
+        const isCurrent = pill.dataset.cat === state.activeCategory;
+        pill.className = isCurrent
+          ? 'cat-pill px-3 py-1 rounded-full bg-white text-green-900 shadow-xs cursor-pointer whitespace-nowrap'
+          : 'cat-pill px-3 py-1 rounded-full bg-white/20 text-white hover:bg-white/30 cursor-pointer whitespace-nowrap';
+      });
+
+      const baseList = state.showAllCards
+        ? EQUIPMENT_DECK
+        : state.dealtCardIds.map(id => EQUIPMENT_DECK.find(c => c.id === id)).filter(Boolean);
+
+      const visibleCards = state.activeCategory === 'all'
+        ? baseList
+        : baseList.filter(c => c.role === state.activeCategory);
+
+      if (visibleCards.length === 0) {
+        handCardsRow.innerHTML = `
+          <div class="col-span-full text-center py-4 text-xs sm:text-sm text-white/90 font-bold bg-black/15 rounded-2xl">
+            ไม่มีการ์ดหมวดนี้ในมือที่สุ่มแจก — กดปุ่ม <strong>"ดูคลังการ์ดทั้งหมด (17 ใบ)"</strong> หรือ <strong>"จั่วเปลี่ยนการ์ด"</strong> ได้เลย!
+          </div>
+        `;
+        return;
+      }
+
+      visibleCards.forEach(card => {
+        const isPlaced = placedSet.has(card.id);
+        const isSelected = state.selectedHandCardId === card.id;
+        const isLegacy = card.tier === 'legacy';
+
+        const cardBtn = document.createElement('button');
+        cardBtn.type = 'button';
+        cardBtn.disabled = isPlaced;
+        cardBtn.draggable = !isPlaced;
+        cardBtn.className = `equip-card ${isSelected ? 'selected-card' : ''} ${isPlaced ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer active:scale-95'} rounded-2xl p-2 text-left flex flex-col justify-between min-h-[126px]`;
+
+        cardBtn.innerHTML = `
+          <div class="flex items-center justify-between w-full gap-1 pointer-events-none">
+            <span class="text-[10px] font-extrabold bg-amber-800 text-amber-50 px-1.5 py-0.5 rounded-md">⚡ ${card.cost}</span>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${isLegacy ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-50 text-emerald-800 border-emerald-300'}">${card.roleLabel.split(' ')[0]}</span>
+          </div>
+          <div class="text-center my-1 pointer-events-none">
+            <div class="text-2xl sm:text-3xl">${card.icon}</div>
+            <div class="text-xs font-extrabold text-stone-900 leading-tight mt-0.5">${card.shortName}</div>
+          </div>
+          <div class="text-[10px] leading-tight line-clamp-2 pointer-events-none ${isPlaced ? 'text-green-700 font-bold' : 'text-stone-600'}">
+            ${isPlaced ? '✓ วางบนแผงแล้ว' : card.summary}
+          </div>
+          ${!isPlaced ? `<div class="mt-1.5 w-full text-center bg-green-600 text-white text-[10px] font-extrabold py-0.5 rounded-lg pointer-events-none">+ แตะเพื่อวาง</div>` : ''}
+        `;
+
+        if (!isPlaced) {
+          cardBtn.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', card.id);
+          });
+
+          // Direct One-Tap Placement: Tapping a card places it immediately into the targeted slot or first available empty slot!
+          cardBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const currentBoard = getActiveBoard();
+            let chosenSlot = null;
+
+            if (state.targetSlotIndex !== null && currentBoard[state.targetSlotIndex] === null) {
+              chosenSlot = state.targetSlotIndex;
+            } else {
+              chosenSlot = currentBoard.findIndex(slot => slot === null);
+            }
+
+            if (chosenSlot === -1 || chosenSlot === null) {
+              audio.wrongAnswer();
+              showToast('แผงควบคุมเต็มครบ 6 ช่องแล้ว! กดปุ่ม ✕ บนการ์ดเพื่อนำออกก่อนวางใบใหม่');
+              return;
+            }
+
+            attemptPlaceCard(chosenSlot, card.id);
+          });
+        }
+
+        handCardsRow.appendChild(cardBtn);
+      });
+    }
+
+    /**
+     * Place Card onto Slot & Prompt Working Mechanism Explanation ("อธิบายว่าแต่ละอุปกรณ์ทำงานอย่างไร")
+     */
+    function attemptPlaceCard(slotIdx, cardId) {
+      const board = getActiveBoard();
+      const card = EQUIPMENT_DECK.find(c => c.id === cardId);
+      if (!card) return;
+
+      if (board.includes(cardId)) {
+        showToast(`การ์ด "${card.shortName}" ถูกวางบนแผงเรียบร้อยแล้ว!`);
+        return;
+      }
+
+      const currentCost = getUsedBudget(board);
+      if (currentCost + card.cost > MAX_BUDGET) {
+        audio.wrongAnswer();
+        showToast(`งบพลังงานไม่พอ! (${card.shortName} ใช้ ${card.cost} หน่วย เหลือ ${MAX_BUDGET - currentCost} หน่วย)`);
+        return;
+      }
+
+      board[slotIdx] = cardId;
+      state.selectedHandCardId = null;
+      state.targetSlotIndex = null;
+      document.getElementById('selected-hint-text').innerHTML = `✅ วาง <strong>${card.shortName}</strong> ลงช่องที่ ${slotIdx + 1} แล้ว! แตะการ์ดใบถัดไปได้เลย`;
+      audio.placeTile();
+      syncAllUI();
+
+      // Open working mechanism explanation quiz if not yet explained
+      if (!getActiveMastery().has(cardId)) {
+        openMechanismQuiz(cardId, slotIdx, false);
+      }
+    }
+
+    function openMechanismQuiz(cardId, slotIdx, isReviewOnly) {
+      const card = EQUIPMENT_DECK.find(c => c.id === cardId);
+      if (!card) return;
+
+      state.pendingCardId = cardId;
+      state.pendingSlotIndex = slotIdx;
+
+      document.getElementById('mech-card-icon').textContent = card.icon;
+      document.getElementById('mech-role-badge').textContent = `บทบาทในระบบ: ${card.roleLabel}`;
+      document.getElementById('mech-card-name').textContent = card.name;
+
+      const optionsContainer = document.getElementById('mech-options-list');
+      optionsContainer.innerHTML = '';
+
+      // Shuffle options so position varies
+      const shuffled = [...card.questionOptions].sort(() => Math.random() - 0.5);
+
+      shuffled.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left p-3 rounded-2xl border-2 border-stone-300 bg-white hover:bg-sky-50 hover:border-sky-500 text-xs sm:text-sm font-medium text-stone-800 transition cursor-pointer';
+        btn.textContent = opt.text;
+
+        btn.addEventListener('click', () => {
+          if (opt.correct) {
+            audio.correctAnswer();
+            getActiveMastery().add(cardId);
+            mechanismModal.classList.add('hidden');
+            showToast(`เยี่ยมมาก! อธิบายหลักการทำงานของ "${card.shortName}" ถูกต้อง (+50 คะแนน) 🌟`);
+            syncAllUI();
+          } else {
+            audio.wrongAnswer();
+            btn.className = 'w-full text-left p-3 rounded-2xl border-2 border-rose-500 bg-rose-50 text-xs sm:text-sm font-bold text-rose-800';
+            btn.textContent = `❌ ยังไม่ตรงบทบาทหลักของ${card.shortName} ลองเลือกข้ออื่นดูนะ!`;
+          }
+        });
+
+        optionsContainer.appendChild(btn);
+      });
+
+      const cancelBtn = document.getElementById('mech-cancel-btn');
+      cancelBtn.textContent = isReviewOnly ? 'ปิดหน้าต่าง' : 'ข้ามไปก่อน (คงการ์ดไว้บนแผง)';
+      cancelBtn.style.display = 'inline-block';
+      mechanismModal.classList.remove('hidden');
+    }
+
+    document.getElementById('mech-cancel-btn').addEventListener('click', () => {
+      // Keep the placed card on the board so the player's placement is never lost!
+      mechanismModal.classList.add('hidden');
+      syncAllUI();
+    });
+
+    /**
+     * Update Live Central Smart Farm Map & 5-Stage IoT Chain
+     */
+    function updateFarmMapVisuals(board) {
+      const placedCards = board.filter(Boolean).map(id => EQUIPMENT_DECK.find(c => c.id === id));
+      const placedIds = new Set(placedCards.map(c => c.id));
+      const rolesPresent = new Set(placedCards.map(c => c.role));
+
+      // Toggle SVG Map Animations
+      EQUIPMENT_DECK.forEach(card => {
+        const fxEl = document.getElementById(card.mapFx);
+        if (fxEl) {
+          if (placedIds.has(card.id)) {
+            fxEl.classList.remove('hidden');
+          } else {
+            fxEl.classList.add('hidden');
+          }
+        }
+      });
+
+      // Update 5-Stage IoT Chain Badges
+      const chainItems = [
+        { elId: 'chain-power', role: 'power', label: '⚡ พลังงาน' },
+        { elId: 'chain-sense', role: 'sense', label: '📡 ตรวจวัด' },
+        { elId: 'chain-connect', role: 'connect', label: '📶 เชื่อมต่อ' },
+        { elId: 'chain-analyze', role: 'analyze', label: '🧠 วิเคราะห์' },
+        { elId: 'chain-act', role: 'act', label: '💧 สั่งการ' }
+      ];
+
+      chainItems.forEach(item => {
+        const el = document.getElementById(item.elId);
+        if (rolesPresent.has(item.role)) {
+          el.className = 'rounded-xl py-1 px-1 bg-green-600 text-white shadow-xs';
+        } else {
+          el.className = 'rounded-xl py-1 px-1 bg-stone-200 text-stone-500';
+        }
+      });
+
+      const evalData = evaluateTeamSystem(board, getActiveMastery());
+      document.getElementById('live-synergy-pill').textContent = `ประสิทธิภาพระบบ: ${evalData.efficiencyPct}%`;
+    }
+
+    /**
+     * Smart Farm System Evaluation Engine
+     * Evaluates mission suitability, discourages wasteful legacy choices when smart options fit better,
+     * checks 5-stage IoT loop completeness, and rewards working mechanism mastery!
+     */
+    function evaluateTeamSystem(board, masterySet) {
+      const mission = MISSIONS[state.missionIndex];
+      const placedIds = board.filter(Boolean);
+      const placedCards = placedIds.map(id => EQUIPMENT_DECK.find(c => c.id === id));
+      const roles = new Set(placedCards.map(c => c.role));
+
+      // 1. Mission Suitability Score (up to 600 pts, with penalty for unsuitable wasteful devices)
+      let matchCount = 0;
+      let penaltyPts = 0;
+      placedIds.forEach(id => {
+        if (mission.idealIds.includes(id)) {
+          matchCount++;
+        } else if (mission.discouragedIds && mission.discouragedIds.includes(id)) {
+          penaltyPts += 40;
+        }
+      });
+      const missionScore = Math.max(0, matchCount * 100 - penaltyPts);
+
+      // 2. Complete 5-Link IoT System Loop Bonus (up to 250 pts)
+      const roleCount = roles.size;
+      const loopBonus = roleCount === 5 ? 250 : roleCount * 40;
+
+      // 3. Working Mechanism Explanation Mastery (50 pts per correctly explained card)
+      let masteryCount = 0;
+      placedIds.forEach(id => {
+        if (masterySet.has(id)) masteryCount++;
+      });
+      const masteryScore = masteryCount * 50;
+
+      // 4. Budget Efficiency Bonus
+      const usedBudget = getUsedBudget(board);
+      const budgetBonus = placedIds.length >= 4 && usedBudget <= MAX_BUDGET ? 100 : 0;
+
+      const totalScore = missionScore + loopBonus + masteryScore + budgetBonus;
+      const maxPossible = 600 + 250 + 300 + 100; // 1250
+      const efficiencyPct = Math.min(100, Math.round((totalScore / maxPossible) * 100));
+
+      return {
+        totalScore,
+        efficiencyPct,
+        matchCount,
+        roleCount,
+        masteryCount,
+        placedCount: placedIds.length,
+        usedBudget,
+        placedCards
+      };
+    }
+
+    /**
+     * Submit Current Team's Smart Farm System
+     */
+    document.getElementById('evaluate-btn').addEventListener('click', () => {
+      const board = getActiveBoard();
+      const placedCount = board.filter(Boolean).length;
+
+      if (placedCount < 3) {
+        audio.wrongAnswer();
+        showToast('กรุณาวางการ์ดอุปกรณ์อย่างน้อย 3 ชิ้นบนแผงฟาร์มก่อนส่งระบบครับ!');
+        return;
+      }
+
+      if (state.twoTeamMode && state.currentTeam === 'A') {
+        audio.placeTile();
+        state.currentTeam = 'B';
+        state.selectedHandCardId = null;
+        syncAllUI();
+        showToast('บันทึกฟาร์มของทีม A เรียบร้อย! ตอนนี้ถึงตาของ "ทีม B" จัดระบบฟาร์มแข่งแล้ว 🔥');
+        return;
+      }
+
+      // Final Evaluation & Winner Reveal!
+      audio.fanfare();
+      triggerConfetti();
+      openEvaluationModal();
+    });
+
+    function openEvaluationModal() {
+      const mission = MISSIONS[state.missionIndex];
+      const grid = document.getElementById('res-comparison-grid');
+      const feedbackBox = document.getElementById('res-feedback-box');
+      grid.innerHTML = '';
+
+      if (state.twoTeamMode) {
+        const evalA = evaluateTeamSystem(state.teamBoards.A, state.teamMastery.A);
+        const evalB = evaluateTeamSystem(state.teamBoards.B, state.teamMastery.B);
+
+        let winnerText = 'เสมอกันอย่างยอดเยี่ยม! 🤝';
+        if (evalA.totalScore > evalB.totalScore) winnerText = '🏆 ทีม A จัดระบบฟาร์มได้เหมาะสมที่สุด ชนะ!';
+        if (evalB.totalScore > evalA.totalScore) winnerText = '🏆 ทีม B จัดระบบฟาร์มได้เหมาะสมที่สุด ชนะ!';
+
+        document.getElementById('res-headline').textContent = winnerText;
+        document.getElementById('res-subline').textContent = `โจทย์: ${mission.title}`;
+
+        [
+          { label: 'ทีม A', color: 'blue', data: evalA, isWin: evalA.totalScore >= evalB.totalScore },
+          { label: 'ทีม B', color: 'rose', data: evalB, isWin: evalB.totalScore >= evalA.totalScore }
+        ].forEach(team => {
+          const card = document.createElement('div');
+          card.className = `rounded-2xl p-3.5 border-3 ${team.isWin ? 'bg-amber-50 border-amber-500 shadow-md' : 'bg-white border-stone-300'}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-extrabold text-base text-${team.color}-700">${team.label} ${team.isWin ? '👑' : ''}</span>
+              <span class="text-lg font-black text-green-700">${team.data.totalScore.toLocaleString()} คะแนน</span>
+            </div>
+            <div class="text-xs text-stone-700 space-y-1">
+              <div>• ตรงโจทย์ภารกิจ: <strong>${team.data.matchCount} / 6 ชิ้น</strong></div>
+              <div>• วงจรระบบ IoT: <strong>${team.data.roleCount} / 5 ส่วน</strong></div>
+              <div>• อธิบายหลักการทำงาน: <strong>${team.data.masteryCount} / ${team.data.placedCount} ข้อ</strong></div>
+              <div>• ประสิทธิภาพรวม: <strong>${team.data.efficiencyPct}%</strong></div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        const bestEval = evalA.totalScore >= evalB.totalScore ? evalA : evalB;
+        feedbackBox.innerHTML = `
+          <div class="font-extrabold text-emerald-900">💡 บทวิเคราะห์ความเหมาะสมของระบบ Smart Farm:</div>
+          <div>• อุปกรณ์ที่เหมาะสมที่สุดสำหรับโจทย์นี้คือ: <strong>${mission.idealIds.map(id => EQUIPMENT_DECK.find(c => c.id === id).shortName).join(' + ')}</strong></div>
+          <div>• ระบบที่ยอดเยี่ยมต้องมีครบทั้ง <strong>แหล่งพลังงาน (โซลาร์เซลล์) $\rightarrow$ ตัวตรวจวัด (เซนเซอร์) $\rightarrow$ เครือข่าย (Wi-Fi) $\rightarrow$ สมองวิเคราะห์ (AI) $\rightarrow$ อุปกรณ์สั่งการ (ปั๊ม/วาล์ว/โดรน)</strong></div>
+        `;
+      } else {
+        const evalA = evaluateTeamSystem(state.teamBoards.A, state.teamMastery.A);
+        document.getElementById('res-headline').textContent = `ประสิทธิภาพฟาร์มอัจฉริยะ ${evalA.efficiencyPct}%!`;
+        document.getElementById('res-subline').textContent = `คะแนนรวม ${evalA.totalScore.toLocaleString()} คะแนน — ${mission.title}`;
+
+        grid.className = 'grid grid-cols-1 gap-3 mb-4';
+        grid.innerHTML = `
+          <div class="rounded-2xl p-4 bg-amber-50 border-2 border-amber-400 text-xs sm:text-sm text-stone-800 grid grid-cols-2 gap-2">
+            <div>🎯 ตรงโจทย์ภารกิจ: <strong>${evalA.matchCount} / 6 ชิ้น</strong></div>
+            <div>🔄 วงจร IoT ครบ: <strong>${evalA.roleCount} / 5 ส่วน</strong></div>
+            <div>🧠 อธิบายการทำงาน: <strong>${evalA.masteryCount} / ${evalA.placedCount} ข้อ</strong></div>
+            <div>⚡ งบพลังงานที่ใช้: <strong>${evalA.usedBudget} / ${MAX_BUDGET} หน่วย</strong></div>
+          </div>
+        `;
+
+        feedbackBox.innerHTML = `
+          <div class="font-extrabold text-emerald-900">💡 ชุดอุปกรณ์แนะนำที่เหมาะสมที่สุดสำหรับภารกิจนี้:</div>
+          <div>${mission.idealIds.map(id => EQUIPMENT_DECK.find(c => c.id === id).shortName).join(' • ')}</div>
+        `;
+      }
+
+      document.getElementById('modal-share-input').value = buildShareableURL();
+      resultModal.classList.remove('hidden');
+    }
+
+    /**
+     * Mode Switch, Next Mission & Board Reset Controls
+     */
+    document.getElementById('mode-switch-btn').addEventListener('click', () => {
+      state.twoTeamMode = !state.twoTeamMode;
+      resetBoardsForNewMatch();
+      showToast(state.twoTeamMode ? 'เปลี่ยนเป็นโหมดแข่ง 2 ทีม (ทีม A vs ทีม B) 👥' : 'เปลี่ยนเป็นโหมดเล่นเดี่ยว / ทีมเดียว 🌱');
+    });
+
+    document.getElementById('next-mission-btn').addEventListener('click', () => {
+      state.missionIndex = (state.missionIndex + 1) % MISSIONS.length;
+      resetBoardsForNewMatch();
+      showToast(`เปลี่ยนเป็นภารกิจที่ ${state.missionIndex + 1}: ${MISSIONS[state.missionIndex].title}`);
+    });
+
+    document.getElementById('clear-board-btn').addEventListener('click', () => {
+      audio.cardPick();
+      state.teamBoards[state.currentTeam] = Array(SLOT_COUNT).fill(null);
+      state.teamMastery[state.currentTeam] = new Set();
+      state.selectedHandCardId = null;
+      syncAllUI();
+    });
+
+    document.getElementById('redraw-hand-btn').addEventListener('click', () => {
+      audio.cardPick();
+      state.showAllCards = false;
+      state.activeCategory = 'all';
+      dealHandFromSeed(generateSeedCode());
+      renderHandCards();
+      showToast('จั่วเปลี่ยนการ์ดอุปกรณ์ใหม่ 10 ใบจากคลัง 17 ชนิดแล้ว! 🃏');
+    });
+
+    document.getElementById('toggle-all-cards-btn').addEventListener('click', () => {
+      audio.cardPick();
+      state.showAllCards = !state.showAllCards;
+      renderHandCards();
+    });
+
+    document.querySelectorAll('.cat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        audio.cardPick();
+        state.activeCategory = pill.dataset.cat;
+        renderHandCards();
+      });
+    });
+
+    document.getElementById('modal-next-round-btn').addEventListener('click', () => {
+      resultModal.classList.add('hidden');
+      state.missionIndex = (state.missionIndex + 1) % MISSIONS.length;
+      dealHandFromSeed(generateSeedCode());
+      resetBoardsForNewMatch();
+    });
+
+    function resetBoardsForNewMatch() {
+      state.currentTeam = 'A';
+      state.selectedHandCardId = null;
+      state.teamBoards = {
+        A: Array(SLOT_COUNT).fill(null),
+        B: Array(SLOT_COUNT).fill(null)
+      };
+      state.teamMastery = {
+        A: new Set(),
+        B: new Set()
+      };
+      dealHandFromSeed(state.seedCode || generateSeedCode());
+      syncAllUI();
+    }
+
+    /**
+     * Rules & Sound Controls
+     */
+    document.getElementById('rules-btn').addEventListener('click', () => rulesModal.classList.remove('hidden'));
+    document.getElementById('close-rules-btn').addEventListener('click', () => rulesModal.classList.add('hidden'));
+    document.getElementById('start-play-rules-btn').addEventListener('click', () => rulesModal.classList.add('hidden'));
+
+    document.getElementById('sound-btn').addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      document.getElementById('sound-icon').textContent = audio.muted ? '🔇' : '🔊';
+    });
+
+    /**
+     * Shareable URL & Clipboard Functions
+     */
+    function copyToClipboard(text) {
+      const temp = document.createElement('input');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('global-toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    async function shareBoardGame(customMsg) {
+      const url = buildShareableURL();
+      const mission = MISSIONS[state.missionIndex];
+      const text = customMsg || `มาเล่นบอร์ดเกม "ภารกิจสร้างฟาร์มอัจฉริยะ (Smart Farm Mission)" โจทย์: ${mission.title} แข่งจัดระบบ IoT ให้เหมาะสมที่สุดกัน!`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'ภารกิจสร้างฟาร์มอัจฉริยะ (Smart Farm Mission)',
+            text: text,
+            url: url
+          });
+          return;
+        } catch (err) {}
+      }
+
+      copyToClipboard(`${text}\n${url}`);
+      showToast('คัดลอกลิงก์เกมพร้อมข้อความชวนเพื่อนแล้ว! นำไปวางส่งต่อได้เลย 🎉');
+    }
+
+    document.getElementById('share-game-btn').addEventListener('click', () => shareBoardGame());
+    document.getElementById('modal-share-action-btn').addEventListener('click', () => shareBoardGame());
+
+    document.getElementById('modal-copy-btn').addEventListener('click', () => {
+      copyToClipboard(buildShareableURL());
+      const badge = document.getElementById('modal-copied-badge');
+      badge.classList.remove('hidden');
+      setTimeout(() => badge.classList.add('hidden'), 2400);
+    });
+
+    /**
+     * Celebration Confetti
+     */
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#4ade80', '#facc15', '#38bdf8', '#fb7185', '#a855f7'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 4 + 2.5,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 10
+      }));
+
+      let frame = 0;
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 140) requestAnimationFrame(loop);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      loop();
+    }
+
+    // Initialize Board Game on Load
+    window.addEventListener('load', () => {
+      applyUrlParams();
+      dealHandFromSeed(state.seedCode || generateSeedCode());
+      syncAllUI();
+    });
+  </script>
+</body>
+</html>
